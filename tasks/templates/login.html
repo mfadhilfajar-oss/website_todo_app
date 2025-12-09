@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3 brand-gradient fw-bold">Login</h1>
+<p class="text-secondary small mb-4">Masuk dulu biar bisa akses task kamu ✨</p>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-danger py-2 mb-3 small">
+      {{ message }}
+    </div>
+  {% endfor %}
+{% endif %}
+
+<form method="POST" class="mb-3">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label class="form-label small">Username</label>
+        <input type="text" name="username" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label small">Password</label>
+        <input type="password" name="password" class="form-control" required>
+    </div>
+    <button class="btn btn-primary w-100" type="submit">Login</button>
+</form>
+
+<p class="small mb-0 text-secondary">
+    Belum punya akun?
+    <a href="{% url 'register' %}">Daftar dulu</a>
+</p>
+{% endblock %}

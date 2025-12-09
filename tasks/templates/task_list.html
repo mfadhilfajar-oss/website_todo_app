@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}To-Do List{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3 section">
+    <div>
+        <h1 class="h4 mb-1 brand-gradient fw-bold">List Tugas Tugas dan segala apapun itu</h1>
+        <p class="text-secondary mb-0 small">
+            Stay productive, stay hydrated 💧
+        </p>
+    </div>
+    <span class="badge bg-secondary-subtle text-secondary-emphasis">
+        {{ completed }}/{{ total }} done
+    </span>
+</div>
+
+{% if total > 0 %}
+<div class="mb-4 section">
+    <div class="d-flex justify-content-between small text-secondary mb-1">
+        <span>Progress</span>
+        <span>{{ percent }}%</span>
+    </div>
+    <div class="progress" style="height: 8px;">
+        <div class="progress-bar" role="progressbar"
+             style="width: {{ percent }}%;"></div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Filter & Search -->
+<form method="GET" class="row g-2 mb-3 section">
+    <div class="col-12 col-md-6">
+        <div class="btn-group w-100" role="group">
+            <button name="status" value="all"
+                    class="btn btn-sm {% if status == 'all' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                All
+            </button>
+            <button name="status" value="pending"
+                    class="btn btn-sm {% if status == 'pending' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                Pending
+            </button>
+            <button name="status" value="completed"
+                    class="btn btn-sm {% if status == 'completed' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                Done
+            </button>
+        </div>
+    </div>
+    <div class="col-12 col-md-6">
+        <div class="input-group input-group-sm">
+            <input type="text" name="q" class="form-control"
+                   placeholder="Cari tugasmu..."
+                   value="{{ q }}">
+            <button class="btn btn-outline-secondary" type="submit">Go</button>
+        </div>
+    </div>
+</form>
+
+<!-- Form tambah task -->
+<form method="POST" class="mb-4 section">
+    {% csrf_token %}
+    <div class="row g-2">
+        <div class="col-12 col-md-7">
+            <input type="text" name="title" class="form-control form-control-lg"
+                   placeholder="Tulis task baru di sini..." required>
+        </div>
+        <div class="col-6 col-md-3">
+            <input type="date" name="due_date" class="form-control form-control-lg"
+                   placeholder="Deadline">
+        </div>
+        <div class="col-6 col-md-2 d-grid">
+            <button class="btn btn-primary btn-lg" type="submit">
+                + Add
+            </button>
+        </div>
+    </div>
+</form>
+
+<!-- List task -->
+{% if tasks %}
+    <ul class="list-group list-group-flush section">
+        {% for task in tasks %}
+            <li class="list-group-item task-item d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <a href="{% url 'toggle_task' task.id %}"
+                       class="task-toggle me-3 {% if task.is_completed %}checked{% endif %}">
+                        {% if task.is_completed %}
+                            ✓
+                        {% else %}
+                            &nbsp;
+                        {% endif %}
+                    </a>
+                    <div>
+                        <div class="{% if task.is_completed %}task-completed{% endif %}">
+                            {{ task.title }}
+                        </div>
+                        <small class="text-secondary">
+                            Created: {{ task.created_at|date:"d M Y, H:i" }}
+                            {% if task.due_date %}
+                                • Due: {{ task.due_date|date:"d M Y" }}
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    {% if task.is_completed %}
+                        <span class="badge bg-success">Done</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">On progress</span>
+                    {% endif %}
+                    <a href="{% url 'edit_task' task.id %}"
+                       class="btn btn-sm btn-outline-info">
+                        Edit
+                    </a>
+                    <a href="{% url 'delete_task' task.id %}"
+                       class="btn btn-sm btn-outline-danger">
+                        Delete
+                    </a>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <div class="text-center text-secondary py-4 section">
+        <p class="mb-1">Belum ada task 🥱</p>
+        <p class="small mb-0">Mulai dengan nambah satu di atas 👆</p>
+    </div>
+{% endif %}
+
+{% endblock %}

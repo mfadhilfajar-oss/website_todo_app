@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3 brand-gradient fw-bold">Create account</h1>
+<p class="text-secondary small mb-4">Biar task kamu kesimpen rapi per user 😼</p>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-danger py-2 mb-3 small">
+      {{ message }}
+    </div>
+  {% endfor %}
+{% endif %}
+
+<form method="POST">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label class="form-label small">Username</label>
+        <input type="text" name="username" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label small">Password</label>
+        <input type="password" name="password1" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label small">Confirm password</label>
+        <input type="password" name="password2" class="form-control" required>
+    </div>
+    <button class="btn btn-primary w-100" type="submit">Register</button>
+</form>
+
+<p class="small mb-0 text-secondary">
+    Sudah punya akun?
+    <a href="{% url 'login' %}">Login di sini</a>
+</p>
+{% endblock %}
